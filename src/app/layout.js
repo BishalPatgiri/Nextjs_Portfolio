@@ -1,41 +1,35 @@
 import "./globals.css";
-import { Inter } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
+import { config } from "@fortawesome/fontawesome-svg-core";
+import "@fortawesome/fontawesome-svg-core/styles.css";
 import Header from "../components/header/page";
-import { Providers } from "./providers";
-import { ThemeProvider } from "./context/ThemeContext";
 import ScrollProgress from "../components/ScrollProgress";
+import { Providers } from "./providers";
 
-const inter = Inter({ subsets: ["latin"] });
+// The stylesheet is imported above, so icons never flash at full size.
+config.autoAddCss = false;
+
+const sans = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+});
 
 export const metadata = {
   title: "Bishal Patgiri | Full Stack Developer Portfolio",
-  description: "Professional portfolio showcasing Full Stack Development projects, skills, and expertise in modern web technologies. Built with Next.js 15.",
-  icons: {
-    icon: "/images/BrandLogoDark.jpg",
-  },
+  description:
+    "Bishal Patgiri is a senior software engineer building production AI features and the full stack underneath them.",
+  icons: { icon: "/images/BrandLogoDark.jpg" },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <link
-          href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"
-          rel="stylesheet"
-          integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN"
-          crossOrigin="anonymous"
-        />
-      </head>
-      <body
-        className={`text-[#0E1B18] bg-gradient-to-br from-[#FCFCFC] via-[#F5F5F5] to-[#FCFCFC] dark:from-[#0E1B18] dark:via-[#0A1412] dark:to-[#0E1B18] ${inter.className} dark:text-white transition-colors duration-300`}
-      >
-        <ThemeProvider>
-          <Providers>
-            <ScrollProgress />
-            <Header />
-            {children}
-          </Providers>
-        </ThemeProvider>
+    <html lang="en" className={sans.variable} suppressHydrationWarning>
+      <body>
+        <Providers>
+          <ScrollProgress />
+          <Header />
+          {children}
+        </Providers>
       </body>
     </html>
   );
