@@ -8,7 +8,7 @@ import Certifications from "./certifications";
 import Contribution from "./contribution";
 import ContactMe from "./contactMe";
 
-const RESUME = "/resume/Bishal_Patgiri_Resume.pdf";
+const RESUME = "/resume/Bishal_Patgiri_Resume_Full_Stack_AI.pdf";
 
 export default function Home() {
   // The resume button appears once the PDF exists in public/resume.
