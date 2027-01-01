@@ -148,7 +148,7 @@ export const Skills = [
 
 export const SocialMedia = [
   { src: faGithub, label: "GitHub", link: "https://github.com/BishalPatgiri" },
-  { src: faLinkedin, label: "LinkedIn", link: "https://www.linkedin.com/in/bishal-patgiri-a80704198/" },
+  { src: faLinkedin, label: "LinkedIn", link: "https://www.linkedin.com/in/bishal-patgiri-dev-ai/" },
   { src: faTwitter, label: "Twitter", link: "https://x.com/BishalP5" },
   { src: faFacebook, label: "Facebook", link: "https://www.facebook.com/bishal.p.9" },
 ];
