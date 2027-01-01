@@ -1,6 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
+import SceneBoundary, { hasWebGL } from "../../components/SceneBoundary";
 import type { Day } from "./Skyline";
 
 const Skyline = dynamic(() => import("./Skyline"), { ssr: false });
@@ -15,6 +16,18 @@ interface Contributions {
 
 const plural = (n: number) => `${n} contribution${n === 1 ? "" : "s"}`;
 
+/** Shown when WebGL is missing or fails: the same days as a flat calendar. */
+const FlatCalendar = ({ days }: { days: Day[] }) => {
+  const busiest = Math.max(1, ...days.map((d) => d.count));
+  return (
+    <div className="grid h-full grid-flow-col grid-rows-7 content-center gap-px sm:gap-1">
+      {days.map((d) => (
+        <div key={d.date} className="rounded-sm bg-mint" style={{ opacity: d.count ? 0.35 + 0.65 * (d.count / busiest) : 0.1 }} />
+      ))}
+    </div>
+  );
+};
+
 const Contribution = () => {
   const root = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<Contributions | null>(null);
@@ -22,8 +35,10 @@ const Contribution = () => {
   const [year, setYear] = useState("");
   const [visible, setVisible] = useState(false);
   const [hovered, setHovered] = useState<Day | null>(null);
+  const [flat, setFlat] = useState(false);
 
   useEffect(() => {
+    setFlat(!hasWebGL());
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     observer.observe(root.current);
     const abort = new AbortController();
@@ -62,7 +77,14 @@ const Contribution = () => {
         </p>
 
         <div ref={root} className="mt-8 h-56 sm:h-80 lg:h-[24rem]" aria-hidden="true">
-          {days.length > 0 && <Skyline days={days} running={visible} onHover={setHovered} />}
+          {days.length > 0 &&
+            (flat ? (
+              <FlatCalendar days={days} />
+            ) : (
+              <SceneBoundary fallback={<FlatCalendar days={days} />}>
+                <Skyline days={days} running={visible} onHover={setHovered} />
+              </SceneBoundary>
+            ))}
         </div>
 
         {failed ? (

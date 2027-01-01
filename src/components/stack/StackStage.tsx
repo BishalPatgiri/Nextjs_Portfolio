@@ -1,19 +1,11 @@
 "use client";
 import dynamic from "next/dynamic";
-import { Component, ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StackLayers } from "../../constants";
+import SceneBoundary, { hasWebGL } from "../SceneBoundary";
 import type { StackState } from "./StackScene";
 
 const StackScene = dynamic(() => import("./StackScene"), { ssr: false });
-
-const hasWebGL = () => {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2"));
-  } catch {
-    return false;
-  }
-};
 
 /** Shown when WebGL is missing or fails: the same stack, drawn with CSS. */
 const FlatStack = () => (
@@ -29,16 +21,6 @@ const FlatStack = () => (
     </div>
   </div>
 );
-
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? <FlatStack /> : this.props.children;
-  }
-}
 
 const StackStage = () => {
   const root = useRef<HTMLDivElement>(null);
@@ -88,7 +70,7 @@ const StackStage = () => {
       <div className="halo absolute left-1/2 lg:hidden top-1/2 h-[120%] w-full -translate-x-1/2 -translate-y-1/2" />
       {mode === "flat" && <FlatStack />}
       {mode === "3d" && (
-        <SceneBoundary>
+        <SceneBoundary fallback={<FlatStack />}>
           <StackScene state={state} running={visible} onPick={goToLayer} />
         </SceneBoundary>
       )}
