@@ -1,52 +1,117 @@
-"use client"
-import React from 'react'
-import GitHubCalendar from 'react-github-calendar';
-import { motion } from "framer-motion";
+"use client";
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useRef, useState } from "react";
+import SceneBoundary, { hasWebGL } from "../../components/SceneBoundary";
+import type { Day } from "./Skyline";
 
+const Skyline = dynamic(() => import("./Skyline"), { ssr: false });
 
-const ContributionPage = () => {
-  
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: "easeOut" }
-    }
-  };
-  return (
-    <div className="h-full px-4">
-      <div>
-         <h2 className="font-bold text-3xl max-sm:text-xl bg-gradient-to-r from-[#0E1B18] to-[#70BDAB] dark:from-white dark:to-[#70BDAB] bg-clip-text text-transparent">
-            My CONTRIBUTIONS
-          </h2>
-      </div>
-      
-      <div className="mt-8 flex flex-wrap gap-10 justify-center max-sm:gap-0 max-sm:mt-4">
-      <GitHubCalendar username="BishalPatgiri"/>
-      </div>
-      <div>
-               {/* Quick Stats */}
-        <motion.div 
-          variants={itemVariants}
-          className="grid grid-cols-3 gap-4 mt-8 max-sm:gap-3"
-        >
-          <div className="text-center p-4 max-sm:p-3 rounded-xl bg-gradient-to-br from-white/70 to-gray-100/70 dark:from-[#0E1B1B]/70 dark:to-gray-900/70 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 shadow-md hover:shadow-lg transition-all duration-300">
-            <div className="text-3xl max-sm:text-2xl font-bold text-[#70BDAB] mb-1">3+</div>
-            <div className="text-xs text-gray-600 dark:text-gray-400 font-medium">Years Exp.</div>
-          </div>
-          <div className="text-center p-4 max-sm:p-3 rounded-xl bg-gradient-to-br from-white/70 to-gray-100/70 dark:from-[#0E1B1B]/70 dark:to-gray-900/70 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 shadow-md hover:shadow-lg transition-all duration-300">
-            <div className="text-3xl max-sm:text-2xl font-bold text-[#3A9C84] mb-1">15+</div>
-            <div className="text-xs text-gray-600 dark:text-gray-400 font-medium">Projects</div>
-          </div>
-          <div className="text-center p-4 max-sm:p-3 rounded-xl bg-gradient-to-br from-white/70 to-gray-100/70 dark:from-[#0E1B1B]/70 dark:to-gray-900/70 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 shadow-md hover:shadow-lg transition-all duration-300">
-            <div className="text-3xl max-sm:text-2xl font-bold text-[#70BDAB] mb-1">50+</div>
-            <div className="text-xs text-gray-600 dark:text-gray-400 font-medium">Tech Stack</div>
-          </div>
-        </motion.div>
-      </div>
-    </div>
-  )
+const PROFILE = "https://github.com/BishalPatgiri";
+const API = "https://github-contributions-api.jogruber.de/v4/BishalPatgiri?y=all";
+
+interface Contributions {
+  total: Record<string, number>;
+  contributions: Day[];
 }
 
-export default ContributionPage
+const plural = (n: number) => `${n} contribution${n === 1 ? "" : "s"}`;
+
+/** Shown when WebGL is missing or fails: the same days as a flat calendar. */
+const FlatCalendar = ({ days }: { days: Day[] }) => {
+  const busiest = Math.max(1, ...days.map((d) => d.count));
+  return (
+    <div className="grid h-full grid-flow-col grid-rows-7 content-center gap-px sm:gap-1">
+      {days.map((d) => (
+        <div key={d.date} className="rounded-sm bg-mint" style={{ opacity: d.count ? 0.35 + 0.65 * (d.count / busiest) : 0.1 }} />
+      ))}
+    </div>
+  );
+};
+
+const Contribution = () => {
+  const root = useRef<HTMLDivElement>(null);
+  const [data, setData] = useState<Contributions | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [year, setYear] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [hovered, setHovered] = useState<Day | null>(null);
+  const [flat, setFlat] = useState(false);
+
+  useEffect(() => {
+    setFlat(!hasWebGL());
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(root.current);
+    const abort = new AbortController();
+    fetch(API, { signal: abort.signal })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((json: Contributions) => {
+        const busiest = Object.entries(json.total).sort((a, b) => b[1] - a[1])[0];
+        setData(json);
+        setYear(busiest[0]);
+      })
+      .catch(() => !abort.signal.aborted && setFailed(true));
+    return () => {
+      observer.disconnect();
+      abort.abort();
+    };
+  }, []);
+
+  const days = useMemo(
+    () =>
+      (data?.contributions ?? [])
+        .filter((d) => d.date.startsWith(year))
+        .sort((a, b) => a.date.localeCompare(b.date)),
+    [data, year]
+  );
+
+  return (
+    <section id="contribution">
+      <div className="section">
+        <h2 className="text-title">A year of code, as a skyline</h2>
+        <p className="mt-4 max-w-[34rem] text-lead text-soft">
+          Every block is a day on{" "}
+          <a href={PROFILE} target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline underline-offset-4 hover:text-copper">
+            my GitHub
+          </a>
+          . Taller blocks are busier days.
+        </p>
+
+        <div ref={root} className="mt-8 h-56 sm:h-80 lg:h-[24rem]" aria-hidden="true">
+          {days.length > 0 &&
+            (flat ? (
+              <FlatCalendar days={days} />
+            ) : (
+              <SceneBoundary fallback={<FlatCalendar days={days} />}>
+                <Skyline days={days} running={visible} onHover={setHovered} />
+              </SceneBoundary>
+            ))}
+        </div>
+
+        {failed ? (
+          <p className="text-soft">The contribution data did not load. You can see it on GitHub instead.</p>
+        ) : (
+          <div className="mt-6 flex min-h-14 flex-wrap items-center justify-between gap-6">
+            <p className="text-lead">
+              {!data
+                ? "Loading contributions"
+                : hovered
+                  ? `${plural(hovered.count)} on ${new Date(`${hovered.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}`
+                  : `${plural(data.total[year])} in ${year}`}
+            </p>
+            {data && (
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Year">
+                {Object.keys(data.total).map((y) => (
+                  <button key={y} type="button" aria-pressed={y === year} onClick={() => setYear(y)} className={`btn !min-h-11 !px-4 ${y === year ? "btn-solid" : ""}`}>
+                    {y}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+export default Contribution;

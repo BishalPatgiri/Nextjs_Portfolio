@@ -1,164 +1,71 @@
-"use client";
-import React from "react";
 import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { SocialMedia } from "../../constants";
-import { motion } from "framer-motion";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
+import { SocialMedia } from "../../constants";
 
-const AboutMe = () => {
-  const handleLinkClicked = (link: string) => {
-    window.open(link, "_blank");
-  };
+const AboutMe = ({ resume }: { resume: string | null }) => (
+  <>
+    <section id="top" className="flex flex-col pb-20 pt-8 lg:h-svh lg:min-h-[600px] lg:justify-end lg:pb-12 lg:pt-16">
+      {/* On wide screens the name sits behind the hardware, one word on each side of it. */}
+      <h1 className="text-name lg:relative lg:z-0 lg:my-auto lg:flex lg:justify-between lg:whitespace-nowrap">
+        <span className="block">Bishal</span> <span className="block">Patgiri</span>
+      </h1>
+      <div className="mt-6 lg:relative lg:z-20 lg:mt-0 lg:flex lg:items-end lg:justify-between">
+        <p className="max-w-[21rem] text-lead">
+          Senior software engineer and AI solutions architect.{" "}
+          <span className="text-soft">I build AI features that hold up in production, and every layer underneath them.</span>
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3 lg:mt-0">
+          {resume && (
+            <a href={resume} download className="btn">
+              <FontAwesomeIcon icon={faDownload} className="h-4 w-4" />
+              Download resume
+            </a>
+          )}
+          <a href="#contact-me" className="btn">Get in touch</a>
+          <a href="#projects" className="btn btn-solid">See projects</a>
+        </div>
+      </div>
+    </section>
 
-  const handleResumeDownload = () => {
-    window.open("/resume/Bishal_Patgiri_Resume.pdf", "_blank");
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.3
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: "easeOut" }
-    }
-  };
-
-  return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="h-full mt-20 flex align-middle items-center gap-x-20 max-md:gap-x-6 max-sm:gap-x-6 max-sm:flex-col max-sm:pb-20"
+    <section
+      id="about-me"
+      className="scroll-mt-[calc(46svh-4rem)] py-16 lg:relative lg:z-20 lg:w-[46%] lg:scroll-mt-[-2.5rem] lg:py-20"
     >
-      {/* Profile Image Section */}
-      <motion.div
-        variants={itemVariants}
-        whileHover={{ scale: 1.05, rotate: 2 }}
-        transition={{ type: "spring", stiffness: 300 }}
-        className="h-5/7 w-1/3 max-lg:h-1/2 max-md:h-2/5 max-sm:w-8/12 max-[420px]:h-2/4 max-[420px]:w-7/12 relative group"
-      >
-        <div className="absolute inset-0 bg-gradient-to-br from-[#70BDAB] to-[#3A9C84] rounded-[54%_0%] opacity-0 group-hover:opacity-20 transition-opacity duration-300 blur-xl"></div>
+      <h2 className="text-title">From circuits to software</h2>
+      <div className="mt-8 grid gap-7 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-8">
         <Image
           src="/images/Bishal.jpg"
-          alt="Bishal Patgiri - Senior Software Engineer"
-          width={400}
-          height={600}
-          style={{ height: "100%", width: "96%", borderRadius: "54% 0%" }}
-          priority
-          className="relative z-10 shadow-2xl"
+          alt="Bishal Patgiri, arms crossed, in a dark blazer and glasses"
+          width={456}
+          height={555}
+          sizes="152px"
+          className="h-auto w-36 rounded-2xl sm:w-full"
         />
-      </motion.div>
-
-      {/* Content Section */}
-      <div className="w-2/3 max-sm:w-full max-sm:mt-6 max-sm:px-4">
-        {/* Name & Title */}
-        <motion.div variants={itemVariants}>
-          <h1 className="font-bold text-5xl font-mono max-sm:text-3xl max-[420px]:text-2xl bg-gradient-to-r from-[#0E1B18] to-[#70BDAB] dark:from-white dark:to-[#70BDAB] bg-clip-text text-transparent">
-            Hi, I'm Bishal Patgiri
-          </h1>
-          <h2 className="text-xl max-sm:text-lg font-semibold text-[#70BDAB] dark:text-[#70BDAB] mt-3 mb-6">
-            Senior Software Engineer | AI Solutions Architect
-          </h2>
-        </motion.div>
-
-        {/* Main Description */}
-        <motion.div variants={itemVariants} className="space-y-4 text-base max-sm:text-sm leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
+        <div className="space-y-4 text-soft">
           <p>
-            Senior Software Engineer building <span className="font-semibold text-[#70BDAB]">production AI features</span>—document Q&A, summarization, transcription/translation, and workflow automation that reduce manual work and accelerate delivery.
+            I studied electronics and communication engineering, graduated second in my programme in 2021, and
+            qualified for GATE in 2022. Then I moved up the stack.
           </p>
-          
           <p>
-            I specialize in <span className="font-semibold text-[#3A9C84]">end-to-end full-stack development</span> with Next.js, React, Node.js, Python, and AWS, turning ambiguous requirements into <span className="font-semibold">maintainable, scalable systems</span>. Currently shipping multi-tenant architectures, real-time notifications, and payment integrations.
+            For more than three years I have built end to end with Next.js, React, Node.js, Python and AWS: document
+            Q&amp;A, summarization, transcription, translation and workflow automation that take manual work away.
           </p>
-        </motion.div>
-
-        {/* Key Expertise Tags */}
-        <motion.div 
-          variants={itemVariants}
-          className="mb-8 flex flex-wrap gap-2"
-        >
-          {[
-            "LLMs & AI Agents",
-            "Microservices",
-            "System Design",
-            "DevOps",
-            "Cloud Architecture",
-            "API Development"
-          ].map((skill, index) => (
-            <motion.span
-              key={index}
-              whileHover={{ scale: 1.05 }}
-              className="px-3 py-1.5 bg-white/70 dark:bg-[#0E1B1B]/70 border border-[#70BDAB]/30 rounded-lg text-xs font-semibold text-gray-700 dark:text-gray-300 backdrop-blur-sm hover:bg-[#70BDAB]/10 transition-all duration-200"
-            >
-              {skill}
-            </motion.span>
-          ))}
-        </motion.div>
-
-        {/* Social Links */}
-        <motion.div
-          variants={itemVariants}
-          className="flex space-x-5 mb-8 max-sm:space-x-4"
-        >
-          {SocialMedia.map((ele, index) => (
-            <motion.div
-              key={index}
-              whileHover={{ scale: 1.2, rotate: 5, y: -5 }}
-              whileTap={{ scale: 0.9 }}
-              className="cursor-pointer relative group"
-              onClick={() => handleLinkClicked(ele.link)}
-            >
-              <div className="absolute inset-0 bg-[#70BDAB] rounded-full blur-md opacity-0 group-hover:opacity-50 transition-opacity duration-300"></div>
-              <FontAwesomeIcon
-                icon={ele.src}
-                className="h-7 max-sm:h-6 relative z-10 transition-colors duration-300 text-gray-700 dark:text-gray-300 group-hover:text-[#70BDAB]"
-              />
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* CTA Buttons */}
-        <motion.div 
-          variants={itemVariants} 
-          className="flex gap-4 mb-8 max-sm:flex-col"
-        >
-          {/* Download Resume Button */}
-          <motion.button
-            whileHover={{ scale: 1.05, boxShadow: "0 10px 30px rgba(112, 189, 171, 0.3)" }}
-            whileTap={{ scale: 0.95 }}
-            onClick={handleResumeDownload}
-            className="px-8 py-3 max-sm:px-6 max-sm:py-2.5 bg-gradient-to-r from-[#70BDAB] to-[#3A9C84] text-white font-semibold rounded-lg shadow-lg hover:shadow-2xl transition-all duration-300 relative overflow-hidden group flex items-center justify-center gap-2"
-          >
-            <FontAwesomeIcon icon={faDownload} className="h-4 max-sm:h-3.5" />
-            <span className="relative z-10">Download Resume</span>
-            <div className="absolute inset-0 bg-gradient-to-r from-[#3A9C84] to-[#70BDAB] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-          </motion.button>
-
-          {/* Contact Button */}
-          <motion.a
-            href="#contact-me"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="px-8 py-3 max-sm:px-6 max-sm:py-2.5 border-2 border-[#70BDAB] text-[#70BDAB] dark:text-[#70BDAB] font-semibold rounded-lg shadow-md hover:shadow-xl hover:bg-[#70BDAB]/10 transition-all duration-300 flex items-center justify-center"
-          >
-            Get In Touch
-          </motion.a>
-        </motion.div>
+          <p>Right now I am shipping multi-tenant architectures, real-time notifications and payment integrations.</p>
+        </div>
       </div>
-    </motion.div>
-  );
-};
+      <ul className="mt-6 flex flex-wrap gap-x-7">
+        {SocialMedia.map(({ src, label, link }) => (
+          <li key={label}>
+            <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2.5 font-medium transition-colors hover:text-copper">
+              <FontAwesomeIcon icon={src} className="h-4 w-4" />
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </>
+);
 
 export default AboutMe;
