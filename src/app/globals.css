@@ -61,6 +61,11 @@
     @apply mx-auto w-full max-w-[1440px] px-5 py-16 sm:px-10 lg:px-14 lg:py-20;
   }
 
+  /* Nav links land just above the heading, not at the top of the section's padding. */
+  main > section {
+    @apply -scroll-mt-6 lg:-scroll-mt-10;
+  }
+
   .btn {
     @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-line bg-ground/60 px-6 text-base font-medium text-ink backdrop-blur transition-colors hover:border-ink;
   }

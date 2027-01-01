@@ -33,7 +33,7 @@ const Panel = ({ project }: { project: Project }) => {
     <li ref={track} className="lg:sticky lg:top-20" style={{ perspective: 1600 }}>
       <motion.article
         style={{ scale, rotateX: tip, opacity, transformOrigin: "50% 0%" }}
-        className="grid overflow-hidden rounded-3xl border border-line bg-raised lg:h-[calc(100svh-7rem)] lg:max-h-[720px] lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]"
+        className="grid overflow-hidden rounded-3xl border border-line bg-raised lg:h-[calc(100svh-13rem)] lg:max-h-[720px] lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]"
       >
         <div className="order-2 flex flex-col justify-between gap-8 p-6 sm:p-10 lg:order-1">
           <div>

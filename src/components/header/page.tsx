@@ -16,7 +16,7 @@ const Header = () => {
       setScrolled(window.scrollY > 20);
       const passed = NavLinks.filter(({ href }) => {
         const el = document.querySelector(href);
-        return el && el.getBoundingClientRect().top < window.innerHeight * 0.45;
+        return el && el.getBoundingClientRect().top < window.innerHeight * 0.5;
       });
       setCurrent(passed.length ? passed[passed.length - 1].href : "");
     };

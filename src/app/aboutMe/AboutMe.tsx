@@ -30,7 +30,7 @@ const AboutMe = ({ resume }: { resume: string | null }) => (
 
     <section
       id="about-me"
-      className="scroll-mt-[calc(46svh-4rem)] py-16 lg:relative lg:z-20 lg:flex lg:min-h-svh lg:w-[46%] lg:scroll-mt-0 lg:flex-col lg:justify-center"
+      className="scroll-mt-[calc(46svh-4rem)] py-16 lg:relative lg:z-20 lg:w-[46%] lg:scroll-mt-[-2.5rem] lg:py-20"
     >
       <h2 className="text-title">From circuits to software</h2>
       <div className="mt-8 grid gap-7 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-8">
